@@ -27,7 +27,7 @@ export default async function Capitulo({ params, searchParams }) {
 
   const doneSet = new Set(rows.filter((r) => r.book === book.slug).map((r) => r.chapter));
   const ch = getChapter(book.slug, n);
-  const meToday = st2.today.find((x) => x.mine) || { marked: false, wrote: false };
+  const meToday = st2.today.find((x) => x.mine) || { marked: false, wrote: false, count: 0, need: 2 };
   const partnerToday = st2.today.find((x) => !x.mine) || null;
   const lastRead = [...doneSet]
     .filter((c) => c < n)

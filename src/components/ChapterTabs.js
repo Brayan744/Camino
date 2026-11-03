@@ -6,6 +6,7 @@ import Chat from "./Chat";
 
 export default function ChapterTabs({ book, chapter, backHref, backLabel, eyebrow, title, initial = "read", children }) {
   const [tab, setTab] = useState(initial);
+  const [vv, setVv] = useState(null);
 
   useEffect(() => {
     const open = () => setTab("chat");
@@ -14,14 +15,37 @@ export default function ChapterTabs({ book, chapter, backHref, backLabel, eyebro
   }, []);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     if (tab !== "chat") return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Con el teclado abierto, el chat se ajusta al área visible.
+    const v = window.visualViewport;
+    const sync = () => v && setVv({ h: v.height, top: v.offsetTop });
+    sync();
+    v?.addEventListener("resize", sync);
+    v?.addEventListener("scroll", sync);
     return () => {
       document.body.style.overflow = prev;
+      v?.removeEventListener("resize", sync);
+      v?.removeEventListener("scroll", sync);
     };
   }, [tab]);
+
+  useEffect(() => {
+    if (tab === "read") window.scrollTo(0, 0);
+  }, [tab]);
+
+  // El chat ocupa toda la pantalla, sin caja.
+  if (tab === "chat") {
+    return (
+      <div
+        className="fixed inset-x-0 z-40 bg-bg"
+        style={{ top: vv ? vv.top : 0, height: vv ? vv.h : "100dvh" }}
+      >
+        <Chat book={book} chapter={chapter} heading={backLabel} title={title} onBack={() => setTab("read")} />
+      </div>
+    );
+  }
 
   const tabs = (
     <div className="flex gap-1 rounded-full border border-line bg-surface p-1 text-sm">
@@ -41,20 +65,6 @@ export default function ChapterTabs({ book, chapter, backHref, backLabel, eyebro
       ))}
     </div>
   );
-
-  if (tab === "chat") {
-    return (
-      <div className="space-y-2">
-        <p className="truncate text-sm text-muted">
-          {backLabel} · <span className="font-semibold text-ink">Cap. {chapter}</span> · {title}
-        </p>
-        {tabs}
-        <div style={{ height: "calc(100dvh - 18rem)", minHeight: "18rem" }}>
-          <Chat book={book} chapter={chapter} />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="stagger space-y-5">

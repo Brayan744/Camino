@@ -4,6 +4,10 @@ import { pushToUsers } from "./push";
 export const MAX_SAVERS = 2;
 // Desde este día la racha exige que ambos lean y escriban. Antes, bastaba con que alguien leyera.
 export const RULE_START = "2026-10-23";
+// Desde este día cada persona debe leer al menos MIN_CHAPTERS capítulos (y además escribir en el chat).
+export const RULE2_START = "2026-11-03";
+export const MIN_CHAPTERS = 2;
+export const needFor = (day) => (day >= RULE2_START ? MIN_CHAPTERS : 1);
 const MS = 864e5;
 
 export const dayKey = (d = new Date()) =>
@@ -49,16 +53,17 @@ async function loadDays(coupleId) {
     p.query("select id, name from users where couple_id = $1 order by id", [coupleId]),
     p.query("select user_id, book, chapter, done_at from reads where couple_id = $1", [coupleId]),
     p.query(
-      "select user_id, book, chapter, created_at from messages where couple_id = $1 and kind in ('text','image','audio') and user_id is not null",
+      "select user_id, book, chapter, created_at from messages where couple_id = $1 and kind in ('text','image','audio') and user_id is not null and deleted_at is null",
       [coupleId]
     ),
   ]);
 
   const days = {};
-  const get = (d) => (days[d] = days[d] || { marked: new Set(), chapters: new Set(), msgs: [] });
+  const get = (d) => (days[d] = days[d] || { per: new Map(), chapters: new Set(), msgs: [] });
   for (const r of rd.rows) {
     const g = get(dayKey(r.done_at));
-    g.marked.add(r.user_id);
+    if (!g.per.has(r.user_id)) g.per.set(r.user_id, new Set());
+    g.per.get(r.user_id).add(`${r.book}-${r.chapter}`);
     g.chapters.add(`${r.book}-${r.chapter}`);
   }
   for (const m of ms.rows) get(dayKey(m.created_at)).msgs.push([m.user_id, `${m.book}-${m.chapter}`]);
@@ -66,12 +71,15 @@ async function loadDays(coupleId) {
   const ids = us.rows.map((x) => x.id);
   const info = {};
   for (const [d, g] of Object.entries(days)) {
+    const need = needFor(d);
+    const counts = new Map([...g.per].map(([id, s]) => [id, s.size]));
+    const marked = new Set([...counts].filter(([, n]) => n >= need).map(([id]) => id));
     const wrote = new Set(g.msgs.filter(([, k]) => g.chapters.has(k)).map(([u]) => u));
     const legacy = d < RULE_START;
     const complete =
       ids.length > 0 &&
-      (legacy ? g.marked.size > 0 : ids.every((id) => g.marked.has(id) && wrote.has(id)));
-    info[d] = { marked: g.marked, wrote, complete };
+      (legacy ? marked.size > 0 : ids.every((id) => marked.has(id) && wrote.has(id)));
+    info[d] = { marked, wrote, complete, counts, need };
   }
   return { members: us.rows, info };
 }
@@ -115,6 +123,8 @@ export async function loadStreak(coupleId, meId) {
     mine: x.id === meId,
     marked: !!(ti && ti.marked.has(x.id)),
     wrote: !!(ti && ti.wrote.has(x.id)),
+    count: (ti && ti.counts.get(x.id)) || 0,
+    need: needFor(s.t),
   }));
 
   const week = [];

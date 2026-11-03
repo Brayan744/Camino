@@ -45,7 +45,7 @@ async function tick() {
     for (const t of s.today) {
       if (t.marked && t.wrote) continue;
       const need = !t.marked
-        ? "Aún no marcas tu capítulo de hoy."
+        ? `Llevas ${t.count} de ${t.need} capítulos de hoy.`
         : "Ya leíste, pero falta escribir en el chat del capítulo.";
       await send(p, t.id, today, kind, {
         kind: "streak",

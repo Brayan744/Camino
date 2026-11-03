@@ -48,7 +48,7 @@ export default function StreakCard({ count, best, todayDone, rescue, week, saver
     ? `¡Llegaron a ${count} ${dias(count)} seguidos! 🎉`
     : todayDone
     ? "¡Racha encendida hoy! Vuelvan mañana para seguir creciendo."
-    : "Para encender la racha de hoy, los dos deben leer un capítulo y escribir en su chat.";
+    : `Para encender la racha de hoy, cada uno debe leer ${today[0]?.need || 2} capítulos y escribir en su chat.`;
   const message = showNext && next ? `Faltan ${next - count} ${dias(next - count)} para llegar a ${next}.` : base;
 
   function poke() {
@@ -140,7 +140,7 @@ export default function StreakCard({ count, best, todayDone, rescue, week, saver
               <div key={m.id} className="flex items-center justify-between gap-2 text-sm">
                 <span className="font-medium">{m.mine ? "Tú" : m.name}</span>
                 <span className="flex items-center gap-1.5">
-                  <Step ok={m.marked} icon={<BookOpen size={13} />} label="Leyó" />
+                  <Step ok={m.marked} icon={<BookOpen size={13} />} label={m.need > 1 && !m.marked ? `Leyó ${m.count}/${m.need}` : "Leyó"} />
                   <Step ok={m.wrote} icon={<MessageCircle size={13} />} label="Escribió" />
                 </span>
               </div>

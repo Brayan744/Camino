@@ -45,11 +45,16 @@ export default function ReadButton({ book, chapter, done, meToday, partnerToday,
   let hint = null;
   if (lit) hint = { icon: "🔥", text: "¡La racha de hoy ya está encendida!" };
   else if (meToday.marked && !meToday.wrote)
-    hint = { icon: "💬", text: "Ahora escribe en el chat del capítulo que leíste. Para encender la racha, ambos deben leer y escribir.", action: true };
+    hint = { icon: "💬", text: "Ya leíste lo necesario hoy. Ahora escribe en el chat de uno de los capítulos que leíste.", action: true };
   else if (meToday.marked && meToday.wrote && partnerToday)
-    hint = { icon: "⏳", text: `Ya cumpliste tu parte de hoy. Falta que ${partnerToday.name} ${!partnerToday.marked ? "lea y escriba" : "escriba en el chat"}.` };
+    hint = {
+      icon: "⏳",
+      text: `Ya cumpliste tu parte de hoy. Falta que ${partnerToday.name} ${!partnerToday.marked ? `lea (${partnerToday.count || 0}/${partnerToday.need || 2} capítulos) y escriba` : "escriba en el chat"}.`,
+    };
+  else if (!meToday.marked && (meToday.count || 0) > 0)
+    hint = { icon: "📖", text: `Llevas ${meToday.count} de ${meToday.need} capítulos de hoy. Lee ${meToday.need - meToday.count} más y escribe en el chat para la racha.` };
   else if (!meToday.marked)
-    hint = { icon: "📖", text: "Para la racha de hoy: lean un capítulo, márquenlo y escriban en su chat." };
+    hint = { icon: "📖", text: `Para la racha de hoy: cada uno lee ${meToday.need || 2} capítulos, los marca y escribe en su chat.` };
 
   return (
     <div className="space-y-3">

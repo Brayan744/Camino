@@ -35,6 +35,16 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS read_at TIMESTAMPTZ;
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS dur INT;
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to INT;
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS edited_at TIMESTAMPTZ;
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS reactions (
+  message_id INT REFERENCES messages(id) ON DELETE CASCADE,
+  user_id INT REFERENCES users(id) ON DELETE CASCADE,
+  emoji TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY (message_id, user_id)
+);
 CREATE INDEX IF NOT EXISTS messages_chapter_idx ON messages (couple_id, book, chapter, id);
 CREATE TABLE IF NOT EXISTS push_subs (
   id SERIAL PRIMARY KEY,

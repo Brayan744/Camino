@@ -42,7 +42,7 @@ export async function loadUnread(coupleId, userId) {
   const p = await db();
   const r = await p.query(
     `select book, chapter, count(*)::int as n from messages
-      where couple_id = $1 and user_id <> $2 and kind in ('text','image','audio') and read_at is null
+      where couple_id = $1 and user_id <> $2 and kind in ('text','image','audio') and read_at is null and deleted_at is null
       group by book, chapter`,
     [coupleId, userId]
   );
