@@ -71,6 +71,9 @@ body {
 .stagger > *:nth-child(10) { animation-delay: .54s }
 .stagger > *:nth-child(n+11) { animation-delay: .6s }
 @keyframes dashMove { to { stroke-dashoffset: -64 } }
+@keyframes confettiFall { 0% { transform: translateY(-12vh) rotate(0deg); opacity: 0 } 8% { opacity: 1 } 85% { opacity: 1 } 100% { transform: translateY(108vh) rotate(560deg); opacity: 0 } }
+@keyframes shine { 0% { transform: translateX(-120%) } 100% { transform: translateX(220%) } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none } }
 @media (prefers-reduced-motion: reduce) {
   .stagger > * { animation: none !important }
 }

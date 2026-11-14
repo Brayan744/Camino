@@ -45,6 +45,15 @@ CREATE TABLE IF NOT EXISTS reactions (
   created_at TIMESTAMPTZ DEFAULT now(),
   PRIMARY KEY (message_id, user_id)
 );
+CREATE TABLE IF NOT EXISTS book_notes (
+  couple_id INT REFERENCES couples(id) ON DELETE CASCADE,
+  user_id INT REFERENCES users(id) ON DELETE CASCADE,
+  book TEXT NOT NULL,
+  rating INT,
+  note TEXT,
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY (user_id, book)
+);
 CREATE INDEX IF NOT EXISTS messages_chapter_idx ON messages (couple_id, book, chapter, id);
 CREATE TABLE IF NOT EXISTS push_subs (
   id SERIAL PRIMARY KEY,

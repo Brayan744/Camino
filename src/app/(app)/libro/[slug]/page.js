@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Check, Trophy } from "lucide-react";
 import { getUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { notesView } from "@/lib/notes";
+import BookNotes from "@/components/BookNotes";
 import BookRecap from "@/components/BookRecap";
 import { getBook, getChapter } from "@/lib/content";
 import { loadProgress, bookStates, loadReads, loadUnread } from "@/lib/progress";
@@ -33,6 +36,20 @@ export default async function Libro({ params }) {
   const nextTitle = hasNext ? getChapter(book.slug, next).title : null;
   const nextBook = states[idx + 1];
   const ranges = bookRanges(book.slug);
+
+  // Capítulos que mi pareja ya leyó y yo todavía no he marcado
+  const pool = await db();
+  const partner = (
+    await pool.query("select id, name from users where couple_id = $1 and id <> $2 order by id limit 1", [u.couple_id, u.id])
+  ).rows[0];
+  const partnerReads = new Set(
+    partner ? reads.filter((r) => r.book === book.slug && r.user_id === partner.id).map((r) => r.chapter) : []
+  );
+  const waiting = [];
+  for (let n = 1; n <= book.chapters; n++) if (partnerReads.has(n) && !mine.has(n) && !done.has(n)) waiting.push(n);
+  const initial = partner ? partner.name.trim().charAt(0).toUpperCase() : "";
+  const finishedMine = mine.size >= book.chapters;
+  const notes = finishedMine ? await notesView(u, u.couple_id, book.slug) : null;
 
   return (
     <div className="stagger space-y-6">
@@ -92,26 +109,68 @@ export default async function Libro({ params }) {
           </p>
         )}
 
+        {waiting.length > 0 && partner && (
+          <div
+            className="mt-4 rounded-xl border-l-4 p-4"
+            style={{
+              borderLeftColor: "var(--accent)",
+              background: "color-mix(in srgb, var(--accent) 12%, var(--surface))",
+              animation: "riseIn .4s ease both",
+            }}
+          >
+            <p className="text-sm font-semibold">
+              👀 {partner.name} ya {waiting.length === 1 ? "leyó el capítulo" : "leyó los capítulos"}{" "}
+              {waiting.length <= 4 ? waiting.join(", ") : `${waiting.slice(0, 4).join(", ")} y ${waiting.length - 4} más`}
+            </p>
+            <p className="mt-0.5 text-xs text-muted">¡Te toca! Léelos y márcalos para ir al mismo paso.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {waiting.slice(0, 8).map((n) => (
+                <Link key={n} href={`/libro/${book.slug}/${n}`} className="rounded-full bg-brand px-3 py-1 text-xs font-medium text-bg">
+                  Cap. {n}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="mt-4 grid grid-cols-5 gap-2.5 sm:grid-cols-8">
           {Array.from({ length: book.chapters }, (_, i) => i + 1).map((n) => {
             const isDone = done.has(n);
             const isNext = hasNext && n === next;
             const partial = !isDone && mine.has(n);
+            const wait = waiting.includes(n);
             const cls = isDone
               ? "border-transparent bg-accent text-bg"
               : isNext
               ? "border-transparent bg-brand text-bg"
               : partial
               ? "border-accent bg-surface text-accent"
+              : wait
+              ? "border-dashed border-accent text-ink"
               : "border-line bg-surface text-ink";
             return (
               <Link
                 key={n}
                 href={`/libro/${book.slug}/${n}`}
                 className={`relative flex aspect-square items-center justify-center rounded-xl border text-sm font-semibold transition active:scale-95 ${cls}`}
-                style={isNext ? { animation: "ringPulse 2s ease-out infinite" } : undefined}
+                style={
+                  isNext
+                    ? { animation: "ringPulse 2s ease-out infinite" }
+                    : wait
+                    ? { background: "color-mix(in srgb, var(--accent) 16%, var(--surface))", animation: "pulseRing 2.2s ease-in-out infinite" }
+                    : undefined
+                }
               >
                 {isDone ? <Check size={16} /> : n}
+                {wait && (
+                  <span
+                    className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[10px] font-bold leading-none text-bg"
+                    style={{ border: "2px solid var(--surface)" }}
+                    title={`${partner.name} ya lo leyó`}
+                  >
+                    {initial}
+                  </span>
+                )}
                 <UnreadBadge n={unreadMap[n]} className="-right-1.5 -top-1.5" />
               </Link>
             );
@@ -122,6 +181,11 @@ export default async function Libro({ params }) {
           <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-accent" /> Completado por los dos</span>
           <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-brand" /> Siguiente</span>
           <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-accent" /> Solo tú lo marcaste</span>
+          {partner && (
+            <span className="flex items-center gap-1.5">
+              <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand text-[8px] font-bold text-bg">{initial}</span> {partner.name} ya lo leyó y a ti te falta
+            </span>
+          )}
           <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-red-500" /> Mensaje sin leer</span>
         </div>
       </div>
@@ -129,15 +193,34 @@ export default async function Libro({ params }) {
       <BookRecap slug={book.slug} show={st.complete} />
 
       {st.complete && (
-        <div className="card p-6 text-center">
-          <Trophy className="mx-auto text-accent" />
-          <h3 className="heading mt-2 text-xl font-semibold">¡Terminaron {book.name}!</h3>
-          <p className="mt-1 text-sm text-muted">Repasen lo que vivieron en el libro.</p>
+        <div
+          className="relative overflow-hidden rounded-xl2 p-6 text-center text-white shadow-soft"
+          style={{ background: "linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 40%, var(--accent)))" }}
+        >
+          <span
+            className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12"
+            style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent)", animation: "shine 3.2s ease-in-out 1s infinite" }}
+          />
+          <Trophy className="mx-auto" size={30} />
+          <h3 className="heading mt-2 text-2xl font-semibold !text-white">¡Terminaron {book.name}!</h3>
+          <p className="mt-1 text-sm opacity-90">Vean su celebración, lo que aprendieron y dejen su nota del libro.</p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Link href={`/repaso/${book.slug}`} className="btn-primary">Ver repaso</Link>
-            {nextBook && <Link href={`/libro/${nextBook.slug}`} className="btn-ghost">Seguir con {nextBook.name}</Link>}
+            <Link href={`/libro/${book.slug}/fin`} className="btn bg-white !text-[#2d3a6b]">🎉 Ver la celebración</Link>
+            <Link href={`/repaso/${book.slug}`} className="btn border border-white/50 text-white">Ver repaso</Link>
+            {nextBook && <Link href={`/libro/${nextBook.slug}`} className="btn border border-white/50 text-white">Seguir con {nextBook.name}</Link>}
           </div>
         </div>
+      )}
+
+      {notes && !st.complete && (
+        <BookNotes
+          book={book.slug}
+          bookName={book.name}
+          mine={notes.mine}
+          partner={notes.partner}
+          partnerName={notes.partnerName}
+          partnerHas={notes.partnerHas}
+        />
       )}
     </div>
   );

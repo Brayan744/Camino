@@ -33,9 +33,15 @@ export default function ReadButton({ book, chapter, done, meToday, partnerToday,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ book, chapter, done: !done }),
       });
+      const d = await r.json().catch(() => ({}));
       if (r.ok && !done) {
         setBurst(true);
         setTimeout(() => setBurst(false), 1700);
+      }
+      // Al completar el último capítulo del libro, los dos van a la celebración.
+      if (r.ok && d.bookDone) {
+        router.push(`/libro/${book}/fin`);
+        return;
       }
       router.refresh();
     } catch (e) {}
@@ -43,7 +49,9 @@ export default function ReadButton({ book, chapter, done, meToday, partnerToday,
   }
 
   let hint = null;
-  if (lit) hint = { icon: "🔥", text: "¡La racha de hoy ya está encendida!" };
+  if (!done && partnerDone && partnerToday)
+    hint = { icon: "👀", text: `${partnerToday.name} ya leyó este capítulo. ¡Te toca marcar el tuyo cuando lo termines!` };
+  else if (lit) hint = { icon: "🔥", text: "¡La racha de hoy ya está encendida!" };
   else if (meToday.marked && !meToday.wrote)
     hint = { icon: "💬", text: "Ya leíste lo necesario hoy. Ahora escribe en el chat de uno de los capítulos que leíste.", action: true };
   else if (meToday.marked && meToday.wrote && partnerToday)

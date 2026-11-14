@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { loadProgress, bookStates, loadUnread } from "@/lib/progress";
+import { loadProgress, bookStates, loadUnread, loadReads } from "@/lib/progress";
 import { loadStreak } from "@/lib/streak";
 import { dispensationAt } from "@/data/dispensations";
 import ProgressRing from "@/components/ProgressRing";
@@ -14,10 +14,11 @@ import { DispCard } from "@/components/DispCard";
 
 export default async function Inicio() {
   const u = await getUser();
-  const [rows, st, unread] = await Promise.all([
+  const [rows, st, unread, reads] = await Promise.all([
     loadProgress(u.couple_id),
     loadStreak(u.couple_id, u.id),
     loadUnread(u.couple_id, u.id),
+    loadReads(u.couple_id),
   ]);
   const states = bookStates(rows);
   const total = states.reduce((a, b) => a + b.chapters, 0);
@@ -34,7 +35,18 @@ export default async function Inicio() {
   const disp = dispensationAt(current.slug, finished ? current.chapters : next);
 
   const p = await db();
-  const people = (await p.query("select name from users where couple_id = $1 order by id", [u.couple_id])).rows.map((x) => x.name);
+  const members = (await p.query("select id, name from users where couple_id = $1 order by id", [u.couple_id])).rows;
+  const people = members.map((x) => x.name);
+
+  // Capítulos del libro actual que mi pareja ya leyó y yo todavía no
+  const partner = members.find((x) => x.id !== u.id);
+  const myReads = new Set(reads.filter((r) => r.user_id === u.id && r.book === current.slug).map((r) => r.chapter));
+  const waiting = partner
+    ? reads
+        .filter((r) => r.user_id === partner.id && r.book === current.slug && !myReads.has(r.chapter) && !doneSet.has(r.chapter))
+        .map((r) => r.chapter)
+        .sort((a, b) => a - b)
+    : [];
 
   return (
     <div className="stagger space-y-6">
@@ -51,6 +63,11 @@ export default async function Inicio() {
             <p className="eyebrow">{finished ? "Libro completado" : "Continuar"}</p>
             <p className="heading mt-0.5 text-xl font-semibold">{current.name}</p>
             <p className="text-sm text-muted">{finished ? "Repasen lo que vivieron" : `Van en el capítulo ${next}`}</p>
+            {waiting.length > 0 && (
+              <p className="mt-1 text-xs font-semibold text-accent">
+                👀 {partner.name} ya leyó {waiting.length === 1 ? `el cap. ${waiting[0]}` : `${waiting.length} capítulos (cap. ${waiting.slice(0, 3).join(", ")}${waiting.length > 3 ? "…" : ""})`}: te toca
+              </p>
+            )}
           </div>
         </div>
         <ChevronRight className="text-muted" />
@@ -83,6 +100,17 @@ export default async function Inicio() {
       </div>
 
       <DispCard id={disp} />
+
+      <Link href="/estadisticas" className="card flex items-center justify-between p-4 transition hover:opacity-90">
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">📊</span>
+          <div>
+            <p className="text-sm font-semibold">Sus datos</p>
+            <p className="text-xs text-muted">Quién lee primero, horas más activas, capítulos más comentados…</p>
+          </div>
+        </div>
+        <ChevronRight className="text-muted" />
+      </Link>
 
       <PushPrompt />
 

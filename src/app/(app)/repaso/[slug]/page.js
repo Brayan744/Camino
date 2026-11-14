@@ -4,6 +4,8 @@ import { getUser } from "@/lib/auth";
 import { getBook, getChapter } from "@/lib/content";
 import { loadProgress, bookStates } from "@/lib/progress";
 import BookRecap from "@/components/BookRecap";
+import BookNotes from "@/components/BookNotes";
+import { notesView } from "@/lib/notes";
 
 const fmt = (d) => new Date(d).toLocaleDateString("es", { day: "numeric", month: "long", timeZone: "America/Bogota" });
 
@@ -19,6 +21,7 @@ export default async function Repaso({ params }) {
   const first = mine[0]?.done_at;
   const last = mine[mine.length - 1]?.done_at;
   const nextBook = states[idx + 1];
+  const notes = await notesView(u, u.couple_id, book.slug);
 
   return (
     <div className="stagger space-y-6">
@@ -31,6 +34,17 @@ export default async function Repaso({ params }) {
       </div>
 
       <BookRecap slug={book.slug} />
+
+      <Link href={`/libro/${book.slug}/fin`} className="btn-ghost w-full">🎉 Volver a ver la celebración</Link>
+
+      <BookNotes
+        book={book.slug}
+        bookName={book.name}
+        mine={notes.mine}
+        partner={notes.partner}
+        partnerName={notes.partnerName}
+        partnerHas={notes.partnerHas}
+      />
 
       <div className="space-y-3">
         {Array.from({ length: book.chapters }, (_, i) => i + 1).map((n) => {
