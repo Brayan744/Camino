@@ -1,16 +1,31 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Image as ImageIcon } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ChevronDown, ZoomIn, ZoomOut, Image as ImageIcon } from "lucide-react";
 
 export default function Laminas({ slug, data }) {
   const [open, setOpen] = useState(null); // índice abierto
   const [zoom, setZoom] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+  const scroller = useRef(null);
+  const textRef = useRef(null);
   const items = data.items;
+
+  const onScroll = (e) => {
+    const el = e.currentTarget;
+    setScrolled(el.scrollTop > 24);
+    setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight < 40);
+  };
+  const toText = () => textRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const go = useCallback(
     (d) => {
       setZoom(false);
+      setScrolled(false);
+      setAtEnd(false);
+      scroller.current?.scrollTo({ top: 0 });
       setOpen((i) => (i == null ? i : (i + d + items.length) % items.length));
     },
     [items.length]
@@ -48,6 +63,8 @@ export default function Laminas({ slug, data }) {
             key={x.id}
             onClick={() => {
               setZoom(false);
+              setScrolled(false);
+              setAtEnd(false);
               setOpen(i);
             }}
             className="card group w-[78%] shrink-0 snap-start overflow-hidden text-left transition active:scale-[.98] sm:w-[46%]"
@@ -71,8 +88,9 @@ export default function Laminas({ slug, data }) {
       </div>
       <p className="mt-1 text-[11px] text-muted">Desliza para ver más · toca una lámina para ampliarla y leer lo importante.</p>
 
-      {it && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-bg" style={{ animation: "riseIn .25s ease both" }} role="dialog" aria-modal="true">
+      {it &&
+        createPortal(
+        <div className="fixed inset-0 z-[100] flex flex-col bg-bg" style={{ animation: "riseIn .25s ease both" }} role="dialog" aria-modal="true">
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-2.5">
             <div className="min-w-0">
               <p className="text-[11px] text-muted">{it.ref} · {open + 1} de {items.length}</p>
@@ -88,14 +106,15 @@ export default function Laminas({ slug, data }) {
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="relative min-h-0 flex-1">
+          <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto">
             <div className={`relative bg-black ${zoom ? "overflow-auto" : ""}`} style={zoom ? { maxHeight: "70vh" } : undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={it.img}
                 alt={it.alt}
                 onClick={() => setZoom((z) => !z)}
-                className={`block cursor-zoom-in select-none ${zoom ? "max-w-none cursor-zoom-out" : "mx-auto max-h-[46vh] w-full object-contain"}`}
+                className={`block cursor-zoom-in select-none ${zoom ? "max-w-none cursor-zoom-out" : "mx-auto max-h-[32vh] w-full object-contain"}`}
                 style={zoom ? { width: "230%" } : undefined}
                 draggable={false}
               />
@@ -111,7 +130,17 @@ export default function Laminas({ slug, data }) {
               )}
             </div>
 
-            <div className="mx-auto max-w-2xl space-y-4 px-4 py-5">
+            <button
+              onClick={toText}
+              className="flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-bg"
+              style={{ background: "var(--accent)" }}
+            >
+              <ChevronDown size={18} style={{ animation: "bob 1.4s ease-in-out infinite" }} />
+              Desliza hacia abajo: {it.points.length} datos importantes
+              <ChevronDown size={18} style={{ animation: "bob 1.4s ease-in-out infinite" }} />
+            </button>
+
+            <div ref={textRef} className="mx-auto max-w-2xl scroll-mt-2 space-y-4 px-4 py-5">
               <p className="text-sm leading-relaxed text-muted">{it.lead}</p>
 
               <div>
@@ -145,7 +174,26 @@ export default function Laminas({ slug, data }) {
               <p className="pb-4 text-center text-[11px] text-muted">{data.nota}</p>
             </div>
           </div>
-        </div>
+
+          {!scrolled && !atEnd && !zoom && (
+            <>
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
+                style={{ background: "linear-gradient(to top, var(--bg), transparent)" }}
+              />
+              <button
+                onClick={toText}
+                aria-label="Leer más"
+                className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-bg shadow-soft"
+                style={{ background: "var(--accent)", animation: "bob 1.4s ease-in-out infinite" }}
+              >
+                Leer más <ChevronDown size={16} />
+              </button>
+            </>
+          )}
+          </div>
+        </div>,
+        document.body
       )}
     </section>
   );
