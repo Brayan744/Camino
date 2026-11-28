@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Send, Mic, Square, Image as ImageIcon, Check, CheckCheck, ArrowDown, ArrowLeft, Reply, Copy, Pencil, Trash2, X, Plus } from "lucide-react";
+import { Send, Mic, Square, Image as ImageIcon, Check, CheckCheck, ArrowDown, ArrowLeft, Reply, Copy, Pencil, Trash2, X, Plus, Camera } from "lucide-react";
 import AudioPlayer from "./AudioPlayer";
 import Flame from "./Flame";
 
@@ -256,6 +256,28 @@ export default function Chat({ book, chapter, heading, title, onBack }) {
   const timer = useRef(null);
   const startedAt = useRef(0);
   const fileInput = useRef(null);
+  const camInput = useRef(null);
+  const stash = useRef(""); // borrador guardado mientras se edita un mensaje
+  const draftKey = `chatdraft:${book}:${chapter}`;
+  const draftReady = useRef(false);
+
+  // Recuperar el borrador que quedó escrito sin enviar
+  useEffect(() => {
+    try {
+      const d = localStorage.getItem(draftKey);
+      if (d) setText(d);
+    } catch (e) {}
+    draftReady.current = true;
+  }, [draftKey]);
+
+  // Guardar el borrador cada vez que cambia (no mientras se edita un mensaje enviado)
+  useEffect(() => {
+    if (!draftReady.current || editing) return;
+    try {
+      if (text) localStorage.setItem(draftKey, text);
+      else localStorage.removeItem(draftKey);
+    } catch (e) {}
+  }, [text, editing, draftKey]);
 
   async function load() {
     try {
@@ -366,7 +388,8 @@ export default function Chat({ book, chapter, heading, title, onBack }) {
         }
         setMsgs((m) => m.map((x) => (x.id === editing.id ? { ...x, body: t, edited_at: new Date().toISOString() } : x)));
         setEditing(null);
-        setText("");
+        setText(stash.current);
+        stash.current = "";
         load();
       } catch (e) {
         setError(e.message);
@@ -457,6 +480,10 @@ export default function Chat({ book, chapter, heading, title, onBack }) {
 
   function startReply(m) {
     setSheet(null);
+    if (editing) {
+      setText(stash.current);
+      stash.current = "";
+    }
     setEditing(null);
     setReplyTo(m);
     setTimeout(() => ta.current?.focus(), 50);
@@ -465,6 +492,7 @@ export default function Chat({ book, chapter, heading, title, onBack }) {
   function startEdit(m) {
     setSheet(null);
     setReplyTo(null);
+    if (!editing) stash.current = text;
     setEditing(m);
     setText(m.body || "");
     setTimeout(() => ta.current?.focus(), 50);
@@ -472,7 +500,8 @@ export default function Chat({ book, chapter, heading, title, onBack }) {
 
   function cancelEdit() {
     setEditing(null);
-    setText("");
+    setText(stash.current);
+    stash.current = "";
   }
 
   async function startRec() {
@@ -668,10 +697,27 @@ export default function Chat({ book, chapter, heading, title, onBack }) {
                 e.target.value = "";
               }}
             />
+            <input
+              ref={camInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) send(f, true);
+                e.target.value = "";
+              }}
+            />
             {!editing && (
-              <button onClick={() => fileInput.current?.click()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line" aria-label="Enviar foto">
-                <ImageIcon size={20} />
-              </button>
+              <>
+                <button onClick={() => camInput.current?.click()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line" aria-label="Tomar foto">
+                  <Camera size={20} />
+                </button>
+                <button onClick={() => fileInput.current?.click()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line" aria-label="Elegir foto de la galería">
+                  <ImageIcon size={20} />
+                </button>
+              </>
             )}
             <textarea
               ref={ta}

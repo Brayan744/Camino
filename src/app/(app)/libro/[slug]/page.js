@@ -11,6 +11,8 @@ import { loadProgress, bookStates, loadReads, loadUnread } from "@/lib/progress"
 import { bookRanges, getDisp, DISPENSATIONS } from "@/data/dispensations";
 import ProgressBar from "@/components/ProgressBar";
 import UnreadBadge from "@/components/UnreadBadge";
+import Laminas from "@/components/Laminas";
+import { getLaminas } from "@/data/laminas";
 
 export default async function Libro({ params }) {
   const u = await getUser();
@@ -36,6 +38,7 @@ export default async function Libro({ params }) {
   const nextTitle = hasNext ? getChapter(book.slug, next).title : null;
   const nextBook = states[idx + 1];
   const ranges = bookRanges(book.slug);
+  const laminas = getLaminas(book.slug);
 
   // Capítulos que mi pareja ya leyó y yo todavía no he marcado
   const pool = await db();
@@ -65,6 +68,8 @@ export default async function Libro({ params }) {
           {book.look.map((l) => <li key={l}>{l}</li>)}
         </ul>
       </div>
+
+      {laminas && <Laminas slug={book.slug} data={laminas} />}
 
       {ranges.length > 0 && (
         <div className="card p-5">
