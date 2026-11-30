@@ -29,4 +29,24 @@ export const BOOKS = [
     intro: "Josué cuenta cómo Israel, guiado por el sucesor de Moisés, cruza el Jordán, conquista Canaán y recibe la tierra que Dios había prometido a Abraham. Es el libro del cumplimiento: Dios hace lo que dijo, y llama a su pueblo a obedecerle y a escoger a quién servir.",
     look: ["Cómo Dios cumple, paso a paso, la promesa hecha a Abraham", "La fe y la obediencia de Josué, y también el costo de la desobediencia (Acán)", "La decisión final: escoger a quién servir"],
   },
+  {
+    slug: "jueces", name: "Jueces", short: "Jue", chapters: 21, emoji: "⚔️", theme: "Un ciclo que se repite",
+    intro: "Jueces recorre los siglos entre Josué y los reyes. Muestra un patrón doloroso: el pueblo se olvida de Dios, sufre la opresión, clama, y Dios levanta un libertador. Termina con una frase que explica todo: no había rey, y cada uno hacía lo que bien le parecía.",
+    look: ["El ciclo de pecado, opresión, clamor y rescate", "Cómo Dios usa a personas imperfectas: Débora, Gedeón, Sansón", "Por qué el pueblo necesitaba un rey fiel"],
+  },
+  {
+    slug: "rut", name: "Rut", short: "Rt", chapters: 4, emoji: "🌾", theme: "Fidelidad y redención",
+    intro: "Rut es una historia breve y luminosa en medio de la oscuridad de los jueces. Cuenta la lealtad de una moabita hacia su suegra Noemí y la bondad de Booz, el pariente redentor. Al final, esa familia sencilla resulta ser antepasada del rey David y de Jesús.",
+    look: ["La lealtad de Rut y la bondad de Booz", "Cómo Dios cuida a los vulnerables: viudas y extranjeros", "La idea del pariente redentor"],
+  },
+  {
+    slug: "1samuel", name: "1 Samuel", short: "1 S", chapters: 31, emoji: "👑", theme: "De los jueces a los reyes",
+    intro: "1 Samuel narra el paso de Israel de ser gobernado por jueces a tener un rey. Aparecen Samuel, el último juez; Saúl, el rey que el pueblo pidió; y David, el pastor que Dios eligió mirando el corazón.",
+    look: ["Cómo Dios mira el corazón y no la apariencia", "La diferencia entre Saúl y David ante la corrección", "La amistad de David y Jonatán"],
+  },
+  {
+    slug: "2samuel", name: "2 Samuel", short: "2 S", chapters: 24, emoji: "🏛️", theme: "El reinado de David",
+    intro: "2 Samuel cuenta el reinado de David: su ascenso, la conquista de Jerusalén, el pacto de Dios con él y también su caída grave con Betsabé y las consecuencias en su familia. Es un libro de gloria y de fragilidad, que apunta al Rey que vendría de su descendencia.",
+    look: ["La promesa de Dios a David de un trono eterno", "El pecado de David y su arrepentimiento", "Las consecuencias en la familia y en el reino"],
+  },
 ];

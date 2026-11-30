@@ -89,6 +89,10 @@ const RANGES = {
   numeros: [[1, 36, "ley"]],
   deuteronomio: [[1, 34, "ley"]],
   josue: [[1, 24, "ley"]],
+  jueces: [[1, 21, "ley"]],
+  rut: [[1, 4, "ley"]],
+  "1samuel": [[1, 31, "ley"]],
+  "2samuel": [[1, 24, "ley"]],
 };
 
 // Momentos de cambio que se muestran en medio de la lectura.

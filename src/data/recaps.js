@@ -42,4 +42,30 @@ export const RECAPS = {
     ["Caps. 13–21", "Se reparte la tierra entre las tribus: Caleb pide su monte, se levanta el tabernáculo en Siló, se establecen ciudades de refugio y de los levitas. Todo lo prometido se cumplió."],
     ["Caps. 22–24", "El altar de testimonio, las despedidas de Josué y la decisión de Siquem: «yo y mi casa serviremos a Jehová»."],
   ],
+  jueces: [
+    ["Caps. 1–2", "La conquista queda incompleta y aparece el ciclo del libro: pecado, opresión, clamor y rescate."],
+    ["Caps. 3–5", "Otoniel, Aod y Samgar; luego Débora, Barac y Jael vencen a Sísara."],
+    ["Caps. 6–9", "Gedeón con trescientos hombres, y el trágico reinado de Abimelec."],
+    ["Caps. 10–16", "Jefté y su voto, y Sansón: fuerza, fracaso y un último acto de fe."],
+    ["Caps. 17–21", "Idolatría, violencia y guerra civil. Todo resume en una frase: no había rey en Israel."],
+  ],
+  rut: [
+    ["Cap. 1", "Noemí vuelve a Belén y Rut decide quedarse con ella y con su Dios."],
+    ["Caps. 2–3", "Rut espiga en el campo de Booz, quien la cuida, y ella le pide que sea su pariente redentor."],
+    ["Cap. 4", "Booz redime la tierra y se casa con Rut. Nace Obed, abuelo del rey David."],
+  ],
+  "1samuel": [
+    ["Caps. 1–7", "Nace Samuel, el arca es capturada y devuelta, y Samuel lleva al pueblo a volver a Dios."],
+    ["Caps. 8–12", "El pueblo pide un rey, Samuel unge a Saúl y se despide como juez."],
+    ["Caps. 13–15", "Saúl desobedece y Dios lo rechaza: obedecer es mejor que sacrificar."],
+    ["Caps. 16–20", "Samuel unge a David, David vence a Goliat y se hace amigo de Jonatán."],
+    ["Caps. 21–31", "David huye de Saúl, perdona dos veces su vida, y Saúl muere en Gilboa."],
+  ],
+  "2samuel": [
+    ["Caps. 1–5", "David llora a Saúl, reina en Hebrón y luego sobre todo Israel desde Jerusalén."],
+    ["Caps. 6–10", "El arca llega a Jerusalén, Dios hace pacto con David y él muestra bondad con Mefi-boset."],
+    ["Caps. 11–12", "El pecado con Betsabé y el arrepentimiento ante Natán."],
+    ["Caps. 13–20", "Las consecuencias en la familia: Amnón, Tamar, Absalón y la rebelión."],
+    ["Caps. 21–24", "Hambre, el cántico de David, sus valientes y el censo que termina en el altar de Arauna."],
+  ],
 };
