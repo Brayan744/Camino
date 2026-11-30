@@ -88,6 +88,7 @@ const RANGES = {
   levitico: [[1, 27, "ley"]],
   numeros: [[1, 36, "ley"]],
   deuteronomio: [[1, 34, "ley"]],
+  josue: [[1, 24, "ley"]],
 };
 
 // Momentos de cambio que se muestran en medio de la lectura.

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Shield, ShieldCheck, Check, X, BookOpen, MessageCircle } from "lucide-react";
+import { Shield, ShieldCheck, Check, X, BookOpen, MessageCircle, CalendarDays, ChevronRight } from "lucide-react";
 import Flame from "./Flame";
+import StreakCalendar from "./StreakCalendar";
 
 const TIERS = [
   { min: 100, a: "#f59e0b", b: "#fde047", name: "Llama dorada" },
@@ -18,7 +19,7 @@ const SAVER = "#38bdf8";
 const dias = (n) => (n === 1 ? "día" : "días");
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export default function StreakCard({ count, best, todayDone, rescue, week, savers, today }) {
+export default function StreakCard({ count, best, todayDone, rescue, week, savers, today, history }) {
   const router = useRouter();
   const tier = TIERS.find((t) => count >= t.min);
   const next = MILESTONES.find((m) => m > count);
@@ -32,6 +33,7 @@ export default function StreakCard({ count, best, todayDone, rescue, week, saver
   const [party, setParty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [cal, setCal] = useState(false);
 
   useEffect(() => {
     if (!todayDone || !MILESTONES.includes(count)) return;
@@ -182,6 +184,26 @@ export default function StreakCard({ count, best, todayDone, rescue, week, saver
         })}
       </div>
       {detail && <p className="mt-3 text-center text-xs text-muted">{detail}</p>}
+
+      {history && (
+        <button
+          onClick={() => setCal(true)}
+          className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition active:scale-[.98]"
+          style={{ borderColor: tier.a + "88", background: tier.a + "14" }}
+        >
+          <span className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full text-white" style={{ background: `linear-gradient(135deg, ${tier.a}, ${tier.b})` }}>
+              <CalendarDays size={18} />
+            </span>
+            <span>
+              <span className="block text-sm font-semibold">Ver calendario de la racha</span>
+              <span className="block text-[11px] text-muted">Los días que leyeron y cuándo usaron el salvarracha</span>
+            </span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-muted" />
+        </button>
+      )}
+      {cal && history && <StreakCalendar history={history} tier={tier} count={count} best={best} onClose={() => setCal(false)} />}
 
       {rescue && (
         <div className="mt-5 rounded-xl p-4" style={{ border: `1px solid ${SAVER}`, background: SAVER + "1a" }}>

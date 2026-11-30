@@ -38,24 +38,30 @@ async function tick() {
       continue;
     }
 
-    if (s.todayDone || s.count === 0 || hour < 19) continue;
+    if (s.todayDone || hour < 15) continue;
     const late = hour >= 21;
-    const kind = late ? "late" : "eve";
+    const evening = hour >= 19;
+    // Recordatorio suave de la tarde (3 a 6 p. m.): se manda aunque aún no tengan racha.
+    // Los de la noche solo si hay una racha que cuidar.
+    if (evening && s.count === 0) continue;
+    const kind = late ? "late" : evening ? "eve" : "pm";
 
     for (const t of s.today) {
       if (t.marked && t.wrote) continue;
       const need = !t.marked
         ? `Llevas ${t.count} de ${t.need} capítulos de hoy.`
         : "Ya leíste, pero falta escribir en el chat del capítulo.";
-      await send(p, t.id, today, kind, {
-        kind: "streak",
-        title: late
-          ? `🔥 ¡Últimas horas! Racha de ${s.count} ${dias(s.count)}`
-          : `🔥 Su racha de ${s.count} ${dias(s.count)} los espera`,
-        body: need,
-        url: "/inicio",
-        tag: "streak",
-      });
+      const title = late
+        ? `🔥 ¡Últimas horas! Racha de ${s.count} ${dias(s.count)}`
+        : evening
+        ? `🔥 Su racha de ${s.count} ${dias(s.count)} los espera`
+        : s.count > 0
+        ? `📖 Hoy aún no han leído · racha de ${s.count} ${dias(s.count)}`
+        : "📖 ¿Ya leyeron hoy?";
+      const body = !late && !evening
+        ? `${need} Todavía hay tiempo de leer juntos.`
+        : need;
+      await send(p, t.id, today, kind, { kind: "streak", title, body, url: "/inicio", tag: "streak" });
     }
   }
 }

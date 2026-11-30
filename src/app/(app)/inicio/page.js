@@ -81,6 +81,7 @@ export default async function Inicio() {
         week={st.week}
         savers={st.savers}
         today={st.today}
+        history={st.history}
       />
 
       <div className="card flex items-center gap-5 p-5">

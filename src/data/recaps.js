@@ -35,4 +35,11 @@ export const RECAPS = {
     ["Caps. 27–30", "Bendiciones y maldiciones del pacto, y el llamado a escoger la vida."],
     ["Caps. 31–34", "Josué sucede a Moisés, Moisés canta y bendice a las tribus, y ve la tierra prometida desde el monte antes de morir."],
   ],
+  josue: [
+    ["Caps. 1–5", "Dios comisiona a Josué, Rahab protege a los espías, el pueblo cruza el Jordán en seco y se prepara en Gilgal con memorial, pacto y Pascua."],
+    ["Caps. 6–8", "Cae Jericó, Acán desobedece y Hai los derrota, luego Hai es tomada y se lee la ley en Ebal y Gerizim."],
+    ["Caps. 9–12", "Los gabaonitas engañan a Israel; Dios da victoria en el sur y en el norte, y se enlistan los reyes vencidos."],
+    ["Caps. 13–21", "Se reparte la tierra entre las tribus: Caleb pide su monte, se levanta el tabernáculo en Siló, se establecen ciudades de refugio y de los levitas. Todo lo prometido se cumplió."],
+    ["Caps. 22–24", "El altar de testimonio, las despedidas de Josué y la decisión de Siquem: «yo y mi casa serviremos a Jehová»."],
+  ],
 };

@@ -24,4 +24,9 @@ export const BOOKS = [
     intro: "Deuteronomio recoge los discursos de despedida de Moisés antes de que el pueblo entre a la tierra prometida. Significa «segunda ley»: repite y explica lo ya vivido, y llama a amar a Dios con todo el corazón.",
     look: ["El llamado a recordar lo que Dios hizo", "El amor a Dios como centro de la obediencia", "Las bendiciones y advertencias de la alianza"],
   },
+  {
+    slug: "josue", name: "Josué", short: "Jos", chapters: 24, emoji: "🏺", theme: "La entrada a la tierra prometida",
+    intro: "Josué cuenta cómo Israel, guiado por el sucesor de Moisés, cruza el Jordán, conquista Canaán y recibe la tierra que Dios había prometido a Abraham. Es el libro del cumplimiento: Dios hace lo que dijo, y llama a su pueblo a obedecerle y a escoger a quién servir.",
+    look: ["Cómo Dios cumple, paso a paso, la promesa hecha a Abraham", "La fe y la obediencia de Josué, y también el costo de la desobediencia (Acán)", "La decisión final: escoger a quién servir"],
+  },
 ];

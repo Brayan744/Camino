@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, AlertTriangle } from "lucide-react";
 
 function Chip({ name, ok }) {
   return (
@@ -24,8 +25,23 @@ export default function ReadButton({ book, chapter, done, meToday, partnerToday,
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [burst, setBurst] = useState(false);
+  const [ask, setAsk] = useState(false);
+
+  useEffect(() => {
+    if (!ask) return;
+    const onKey = (e) => e.key === "Escape" && setAsk(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ask]);
+
+  // Desmarcar pide confirmación para evitar toques accidentales
+  function onTap() {
+    if (done) setAsk(true);
+    else toggle();
+  }
 
   async function toggle() {
+    setAsk(false);
     setBusy(true);
     try {
       const r = await fetch("/api/progress", {
@@ -78,7 +94,7 @@ export default function ReadButton({ book, chapter, done, meToday, partnerToday,
             </span>
           ))}
         <button
-          onClick={toggle}
+          onClick={onTap}
           disabled={busy}
           className="w-full rounded-xl2 p-4 text-left shadow-soft transition active:scale-[.98]"
           style={
@@ -107,6 +123,34 @@ export default function ReadButton({ book, chapter, done, meToday, partnerToday,
           </span>
         </button>
       </div>
+
+      {ask &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-end justify-center bg-black/55 p-4 sm:items-center"
+            style={{ animation: "riseIn .2s ease both" }}
+            onClick={() => setAsk(false)}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="w-full max-w-sm rounded-xl2 bg-surface p-5 shadow-soft" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full" style={{ background: "color-mix(in srgb, #f59e0b 20%, transparent)", color: "#d97706" }}>
+                  <AlertTriangle size={22} />
+                </span>
+                <h3 className="heading text-lg font-semibold leading-snug">¿Seguro que quieres marcarlo como no leído?</h3>
+              </div>
+              <p className="mt-3 text-sm text-muted">
+                Se quitará tu lectura de este capítulo{partnerToday ? ` y ${partnerToday.name} dejará de verlo como completado por los dos` : ""}. Si ya habían encendido la racha de hoy, no se pierde.
+              </p>
+              <div className="mt-5 flex gap-2">
+                <button onClick={() => setAsk(false)} className="btn-ghost flex-1">Cancelar</button>
+                <button onClick={toggle} className="btn flex-1 text-white" style={{ background: "#dc2626" }}>Sí, desmarcar</button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       <div className="grid grid-cols-2 gap-2">
         <Chip name="Tú" ok={done} />

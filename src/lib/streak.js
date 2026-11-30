@@ -86,9 +86,10 @@ async function loadDays(coupleId) {
 
 export async function loadStreak(coupleId, meId) {
   const p = await db();
-  const [{ members, info }, fr] = await Promise.all([
+  const [{ members, info }, fr, lit] = await Promise.all([
     loadDays(coupleId),
     p.query("select user_id, day, month from freezes where couple_id = $1", [coupleId]),
+    p.query("select day from streak_days where couple_id = $1", [coupleId]),
   ]);
   const names = Object.fromEntries(members.map((x) => [x.id, x.name]));
 
@@ -100,6 +101,14 @@ export async function loadStreak(coupleId, meId) {
       who[d] = [...g.marked].map((id) => names[id] || "Alguien");
     }
   }
+  // Un día que ya se encendió queda encendido: desmarcar un capítulo después NO quita la racha.
+  for (const r of lit.rows) {
+    if (readSet.has(r.day)) continue;
+    readSet.add(r.day);
+    const g = info[r.day];
+    who[r.day] = g && g.marked.size ? [...g.marked].map((id) => names[id] || "Alguien") : members.map((m) => m.name);
+  }
+
   const freezeSet = new Set();
   const savedBy = {};
   for (const f of fr.rows) {
@@ -145,7 +154,8 @@ export async function loadStreak(coupleId, meId) {
     });
   }
 
-  return { count: s.count, best: s.best, todayDone: s.todayDone, rescue: s.rescue, week, savers, today };
+  const history = { t: s.t, first: s.first, read: who, saved: savedBy };
+  return { count: s.count, best: s.best, todayDone: s.todayDone, rescue: s.rescue, week, savers, today, history };
 }
 
 // Si hoy ya cumplieron los dos y aún no se había encendido, lo enciende y avisa en el chat.
