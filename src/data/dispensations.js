@@ -93,6 +93,8 @@ const RANGES = {
   rut: [[1, 4, "ley"]],
   "1samuel": [[1, 31, "ley"]],
   "2samuel": [[1, 24, "ley"]],
+  "1reyes": [[1, 22, "ley"]],
+  "2reyes": [[1, 25, "ley"]],
 };
 
 // Momentos de cambio que se muestran en medio de la lectura.

@@ -68,4 +68,18 @@ export const RECAPS = {
     ["Caps. 13–20", "Las consecuencias en la familia: Amnón, Tamar, Absalón y la rebelión."],
     ["Caps. 21–24", "Hambre, el cántico de David, sus valientes y el censo que termina en el altar de Arauna."],
   ],
+  "1reyes": [
+    ["Caps. 1–4", "Salomón sube al trono, pide sabiduría y gobierna con justicia en un reino próspero."],
+    ["Caps. 5–8", "Se construye el templo y se dedica con la gloria de Dios y una gran oración."],
+    ["Caps. 9–11", "La fama de Salomón crece, pero su corazón se aparta de Dios y el reino se condena a dividirse."],
+    ["Caps. 12–16", "El reino se divide: Judá al sur e Israel al norte, con reyes que siguen la idolatría."],
+    ["Caps. 17–22", "Elías: la sequía, el Carmelo, el silbo apacible, la viña de Nabot y la muerte de Acab."],
+  ],
+  "2reyes": [
+    ["Caps. 1–8", "Elías es llevado al cielo y Eliseo continúa con milagros: la viuda, Naamán, los ejércitos invisibles."],
+    ["Caps. 9–13", "Jehú acaba con la casa de Acab, Atalía y Joás en Judá, y muere Eliseo."],
+    ["Caps. 14–17", "Reyes inestables y la caída de Samaria: Israel va al exilio por no obedecer."],
+    ["Caps. 18–20", "Ezequías confía en Dios; el ángel destruye al ejército asirio y Dios le añade quince años."],
+    ["Caps. 21–25", "Manasés, la reforma de Josías y la caída de Jerusalén ante Babilonia. Joaquín es liberado, una luz al final."],
+  ],
 };

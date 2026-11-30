@@ -49,4 +49,14 @@ export const BOOKS = [
     intro: "2 Samuel cuenta el reinado de David: su ascenso, la conquista de Jerusalén, el pacto de Dios con él y también su caída grave con Betsabé y las consecuencias en su familia. Es un libro de gloria y de fragilidad, que apunta al Rey que vendría de su descendencia.",
     look: ["La promesa de Dios a David de un trono eterno", "El pecado de David y su arrepentimiento", "Las consecuencias en la familia y en el reino"],
   },
+  {
+    slug: "1reyes", name: "1 Reyes", short: "1 R", chapters: 22, emoji: "🏰", theme: "Gloria y división del reino",
+    intro: "1 Reyes recorre el esplendor del reinado de Salomón y la construcción del templo, y luego la división del reino en Israel y Judá. Aparecen los primeros reyes de ambos reinos y el profeta Elías, que llama al pueblo a volver al Dios verdadero.",
+    look: ["La sabiduría de Salomón y cómo se apartó de Dios", "La división del reino y sus consecuencias", "El ministerio de Elías frente a Acab y Jezabel"],
+  },
+  {
+    slug: "2reyes", name: "2 Reyes", short: "2 R", chapters: 25, emoji: "🔥", theme: "El camino hacia el exilio",
+    intro: "2 Reyes continúa la historia de los reyes de Israel y Judá, con los profetas Eliseo e Isaías. Explica por qué cayeron Samaria y Jerusalén: por no escuchar a Dios. Pero termina con una pequeña luz de esperanza para la casa de David.",
+    look: ["Los milagros de Eliseo y su cuidado de los humildes", "Los reyes que buscaron a Dios y los que no", "Las causas del exilio y la esperanza al final"],
+  },
 ];
