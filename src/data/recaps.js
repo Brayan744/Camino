@@ -82,4 +82,148 @@ export const RECAPS = {
     ["Caps. 18–20", "Ezequías confía en Dios; el ángel destruye al ejército asirio y Dios le añade quince años."],
     ["Caps. 21–25", "Manasés, la reforma de Josías y la caída de Jerusalén ante Babilonia. Joaquín es liberado, una luz al final."],
   ],
+  "1cronicas": [
+    ["Caps. 1–9", "Genealogías desde Adán hasta el regreso del exilio: el pueblo recuerda de dónde viene."],
+    ["Caps. 10–16", "Muere Saúl, David es rey, y el arca llega a Jerusalén con alabanza."],
+    ["Caps. 17–21", "Dios promete a David un trono eterno, y David vence a sus enemigos hasta el pecado del censo."],
+    ["Caps. 22–29", "David prepara todo para el templo, organiza a los levitas y entrega el reino a Salomón."],
+  ],
+  "2cronicas": [
+    ["Caps. 1–9", "Salomón pide sabiduría, construye y dedica el templo, y Dios promete oír a su pueblo."],
+    ["Caps. 10–20", "La división del reino. Asa, Josafat y otros reyes que buscan a Dios y vencen."],
+    ["Caps. 21–28", "Reyes que se desvían: Joram, Atalía, Joás, Uzías y Acaz."],
+    ["Caps. 29–36", "Ezequías y Josías reforman Judá, Manasés se arrepiente y el exilio llega, con el decreto de Ciro al final."],
+  ],
+  "esdras": [
+    ["Caps. 1–3", "Ciro permite el regreso, se levanta el altar y se ponen los cimientos del templo."],
+    ["Caps. 4–6", "La oposición detiene la obra hasta que los profetas animan y el templo se termina."],
+    ["Caps. 7–10", "Esdras llega, enseña la ley y guía al pueblo a arrepentirse."],
+  ],
+  "nehemias": [
+    ["Caps. 1–2", "Nehemías ora, pide permiso al rey y llega a Jerusalén."],
+    ["Caps. 3–6", "El muro se reconstruye en 52 días a pesar de la oposición."],
+    ["Caps. 7–10", "Esdras lee la ley, el pueblo llora, celebra y hace un pacto."],
+    ["Caps. 11–13", "Se repuebla Jerusalén, se dedica el muro y Nehemías restaura el orden."],
+  ],
+  "ester": [
+    ["Caps. 1–2", "Vasti es depuesta y Ester llega a ser reina."],
+    ["Caps. 3–5", "Amán planea destruir a los judíos y Ester decide actuar."],
+    ["Caps. 6–8", "El rey honra a Mardoqueo, Amán cae y se emite un nuevo edicto."],
+    ["Caps. 9–10", "Los judíos se salvan y se establece la fiesta de Purim."],
+  ],
+  "job": [
+    ["1–2", "Job lo pierde todo y permanece fiel."],
+    ["3–31", "Job y sus tres amigos discuten el porqué del sufrimiento."],
+    ["32–37", "Eliú habla y prepara la respuesta de Dios."],
+    ["38–42", "Dios habla, Job se humilla y es restaurado."],
+  ],
+  "salmos": [
+    ["1–41", "Libro I: David ora entre persecución y confianza."],
+    ["42–72", "Libro II: anhelo de Dios, el rey justo."],
+    ["73–89", "Libro III: dudas, exilio y pacto."],
+    ["90–106", "Libro IV: Dios reina; recuerdo de la historia."],
+    ["107–150", "Libro V: acción de gracias, la Palabra y los cánticos de peregrinos hasta el gran Aleluya."],
+  ],
+  "proverbios": [
+    ["1–9", "Un padre invita a su hijo a buscar la sabiduría."],
+    ["10–22", "Proverbios de Salomón sobre la vida diaria."],
+    ["23–29", "Dichos de sabios y proverbios copiados por Ezequías."],
+    ["30–31", "Agur, Lemuel y la mujer virtuosa."],
+  ],
+  "eclesiastes": [
+    ["1–2", "Todo es vanidad; la búsqueda del placer."],
+    ["3–6", "El tiempo, la compañía y los límites de las riquezas."],
+    ["7–11", "Sabiduría práctica ante lo incierto."],
+    ["12", "Acuérdate de tu Creador; teme a Dios."],
+  ],
+  "cantares": [
+    ["1–2", "El anhelo y el encuentro."],
+    ["3–5", "La búsqueda, la boda y la distancia."],
+    ["6–8", "Pertenencia mutua; el amor es fuerte como la muerte."],
+  ],
+  "isaias": [
+    ["1–12", "Juicio sobre Judá y promesa del Mesías."],
+    ["13–27", "Mensajes contra las naciones y cánticos de esperanza."],
+    ["28–39", "Ayes, Asiria y el rey Ezequías."],
+    ["40–55", "Consolad a mi pueblo; el Siervo de Jehová."],
+    ["56–66", "Justicia, luz y cielos nuevos."],
+  ],
+  "jeremias": [
+    ["1–20", "Llamado, advertencias y confesiones de Jeremías."],
+    ["21–29", "Reyes, falsos profetas y carta a los exiliados."],
+    ["30–33", "El libro de la consolación y el nuevo pacto."],
+    ["34–45", "Persecución, rollo quemado y caída de Jerusalén."],
+    ["46–52", "Mensajes contra las naciones y resumen de la caída."],
+  ],
+  "lamentaciones": [
+    ["1–2", "Jerusalén llora su caída."],
+    ["3", "Esperanza: grande es tu fidelidad."],
+    ["4–5", "Recuerdo del sufrimiento y oración de restauración."],
+  ],
+  "ezequiel": [
+    ["1–11", "Llamado y visiones del juicio; la gloria se va."],
+    ["12–24", "Señales y mensajes contra Jerusalén."],
+    ["25–32", "Mensajes contra las naciones."],
+    ["33–39", "Un nuevo pastor, corazón nuevo y huesos secos."],
+    ["40–48", "El nuevo templo y Jehová-sama."],
+  ],
+  "daniel": [
+    ["1–6", "Historias de fidelidad en Babilonia y Persia."],
+    ["7–12", "Visiones de reinos y del tiempo del fin."],
+  ],
+  "oseas": [
+    ["1–3", "El matrimonio de Oseas como señal."],
+    ["4–13", "Acusación y juicio a Israel."],
+    ["14", "Vuélvete a Jehová."],
+  ],
+  "joel": [
+    ["1", "La plaga de langostas."],
+    ["2", "Volved a Dios; promesa del Espíritu."],
+    ["3", "Juicio a las naciones y refugio para el pueblo."],
+  ],
+  "amos": [
+    ["1–2", "Juicio sobre las naciones y sobre Israel."],
+    ["3–6", "Acusaciones contra los ricos y el culto vacío."],
+    ["7–9", "Visiones y restauración."],
+  ],
+  "abdias": [
+    ["1", "Juicio sobre Edom y restauración de Israel."],
+  ],
+  "jonas": [
+    ["1–2", "Huida, tormenta y oración desde el pez."],
+    ["3", "Nínive se arrepiente."],
+    ["4", "El enojo de Jonás y la lección de Dios."],
+  ],
+  "miqueas": [
+    ["1–3", "Juicio sobre líderes y pueblo."],
+    ["4–5", "Esperanza y el Mesías en Belén."],
+    ["6–7", "Lo que Dios pide y su perdón."],
+  ],
+  "nahum": [
+    ["1", "Dios es refugio y juez."],
+    ["2–3", "El asedio y la caída de Nínive."],
+  ],
+  "habacuc": [
+    ["1", "¿Hasta cuándo, Jehová?"],
+    ["2", "El justo por su fe vivirá."],
+    ["3", "Oración y alegría en Dios."],
+  ],
+  "sofonias": [
+    ["1", "El gran día de Jehová."],
+    ["2", "Buscad a Jehová; juicio a las naciones."],
+    ["3", "Purificación y alegría de Dios."],
+  ],
+  "hageo": [
+    ["1", "Considerad vuestros caminos."],
+    ["2", "La gloria postrera será mayor."],
+  ],
+  "zacarias": [
+    ["1–6", "Ocho visiones de ánimo."],
+    ["7–8", "Justicia y promesa de morada."],
+    ["9–14", "El Rey, el pastor y el reino final."],
+  ],
+  "malaquias": [
+    ["1–2", "Amor de Dios y fallas del pueblo."],
+    ["3–4", "El mensajero, el diezmo y el sol de justicia."],
+  ],
 };

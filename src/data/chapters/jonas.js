@@ -1,0 +1,7 @@
+import { c, v, build } from "./_c";
+export default build([
+  /* 1 */ c("Jonás huye", "Dios manda a Jonás a Nínive, enemiga de Israel, pero él huye en barco a Tarsis. Una gran tormenta sacude la nave. Jonás pide que lo echen al mar. Un gran pez lo traga.", [["Nínive", "Capital de Asiria."]], ["Jonás huye de Dios.", "La tormenta revela su culpa.", "Un pez lo traga."]),
+  /* 2 */ c("La oración desde el pez", "Dentro del pez, Jonás ora. Reconoce que clamó desde lo profundo y Dios lo escuchó. «La salvación es de Jehová». El pez lo vomita en tierra.", [["Gran pez", "Medio que Dios usó para salvar."]], ["Jonás ora.", "Dios lo escucha.", "Es devuelto a tierra."], v("Jonás 2:9", "Mas yo con voz de alabanza te ofreceré sacrificios; pagaré lo que prometí. La salvación es de Jehová.")),
+  /* 3 */ c("Nínive se arrepiente", "Jonás predica: «De aquí a cuarenta días Nínive será destruida». El rey y el pueblo se arrepienten con ayuno y cilicio. Dios ve su arrepentimiento y no destruye la ciudad.", [["Cilicio", "Ropa de luto."]], ["Jonás obedece.", "Nínive cree.", "Dios se compadece."]),
+  /* 4 */ c("El enojo de Jonás", "Jonás se enoja porque Dios perdonó a Nínive. Sabía que Dios es clemente. Dios hace crecer una calabacera y luego la seca. Pregunta: «¿No tendré yo piedad de Nínive?».", [["Calabacera", "Planta que Dios usó para enseñar a Jonás."]], ["Jonás se enoja.", "Dios es misericordioso.", "La pregunta final queda abierta."]),
+]);

@@ -1,0 +1,6 @@
+import { c, v, build } from "./_c";
+export default build([
+  /* 1 */ c("La plaga de langostas", "Una plaga de langostas devasta los campos. Joel llama a todos a lamentarse, ayunar y clamar. Compara la plaga con el día de Jehová, que viene.", [["Langosta", "Insecto que destruye cosechas."]], ["Una plaga arrasa.", "Llamado a ayunar y clamar.", "Es una advertencia del día de Jehová."]),
+  /* 2 */ c("Rasgad vuestro corazón", "El día de Jehová es oscuro. Pero Dios dice: «Convertíos a mí con todo vuestro corazón, con ayuno y lloro y lamento. Rasgad vuestro corazón, y no vuestros vestidos». Dios promete restaurar y derramar su Espíritu.", [["Rasgar el corazón", "Arrepentimiento interno, no solo externo."]], ["Volver a Dios de corazón.", "Dios es clemente.", "Derramará su Espíritu sobre toda carne."], v("Joel 2:13", "Rasgad vuestro corazón, y no vuestros vestidos, y convertíos a Jehová vuestro Dios; porque misericordioso es y clemente, tardo para la ira y grande en misericordia, y que se duele del castigo.")),
+  /* 3 */ c("El valle de la decisión", "Dios juzgará a las naciones en el valle de Josafat. Habrá multitudes en el valle de la decisión. Pero Jehová será refugio de su pueblo y habitará en Sion.", [["Valle de la decisión", "Lugar del juicio final."]], ["Dios juzga a las naciones.", "Es refugio para su pueblo.", "Habita en Sion."]),
+]);

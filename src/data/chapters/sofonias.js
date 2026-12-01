@@ -1,0 +1,6 @@
+import { c, v, build } from "./_c";
+export default build([
+  /* 1 */ c("El gran día de Jehová", "Sofonías anuncia un día de juicio sobre Judá, por idolatría y por los que dicen: «Jehová ni hará bien ni hará mal». Es un día de angustia y oscuridad.", [["Día de Jehová", "Día de juicio."]], ["Dios juzga la idolatría.", "Nadie se escapa.", "El día es cercano."]),
+  /* 2 */ c("Buscad a Jehová", "Se llama a buscar a Jehová, la justicia y la humildad. Quizá se escondan en el día de su ira. Se anuncia juicio sobre Filistea, Moab, Amón, Cus y Asiria.", [["Humildes de la tierra", "Los que obedecen a Dios."]], ["Buscar a Dios.", "Buscar la humildad.", "Dios juzga a las naciones."]),
+  /* 3 */ c("Él se goza con cánticos", "Jerusalén es acusada, pero Dios promete purificar los labios de los pueblos. «Jehová está en medio de ti, poderoso; él salvará; se gozará sobre ti con alegría, callará de amor, se regocijará sobre ti con cánticos».", [["Remanente humilde", "Pueblo que confía en Dios."]], ["Jerusalén es corrupta.", "Dios purifica.", "Se goza con cánticos sobre su pueblo."], v("Sofonías 3:17", "Jehová está en medio de ti, poderoso, él salvará; se gozará sobre ti con alegría, callará de amor, se regocijará sobre ti con cánticos.")),
+]);
