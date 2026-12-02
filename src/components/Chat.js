@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useBackClose } from "@/lib/useBackClose";
 import { Send, Mic, Square, Image as ImageIcon, Check, CheckCheck, ArrowDown, ArrowLeft, Reply, Copy, Pencil, Trash2, X, Plus, Camera } from "lucide-react";
 import AudioPlayer from "./AudioPlayer";
 import Flame from "./Flame";
@@ -179,6 +180,7 @@ function Bubble({ m, first, replied, chips, readUpTo, flash, onMenu, onReply, on
 function Sheet({ m, mineReact, onClose, onReact, onReply, onCopy, onEdit, onDelete }) {
   const [more, setMore] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  useBackClose(true, onClose);
   const canEdit = m.mine && (m.kind === "text" || (m.kind === "image" && m.body));
   const Item = ({ icon: Icon, label, onClick, danger }) => (
     <button onClick={onClick} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[15px] hover:bg-line ${danger ? "text-red-600" : ""}`}>

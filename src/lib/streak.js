@@ -1,5 +1,6 @@
 import { db } from "./db";
 import { pushToUsers } from "./push";
+import { getBook } from "./content";
 
 export const MAX_SAVERS = 2;
 // Desde este día la racha exige que ambos lean y escriban. Antes, bastaba con que alguien leyera.
@@ -59,12 +60,13 @@ async function loadDays(coupleId) {
   ]);
 
   const days = {};
-  const get = (d) => (days[d] = days[d] || { per: new Map(), chapters: new Set(), msgs: [] });
+  const get = (d) => (days[d] = days[d] || { per: new Map(), chapters: new Set(), msgs: [], events: [] });
   for (const r of rd.rows) {
     const g = get(dayKey(r.done_at));
     if (!g.per.has(r.user_id)) g.per.set(r.user_id, new Set());
     g.per.get(r.user_id).add(`${r.book}-${r.chapter}`);
     g.chapters.add(`${r.book}-${r.chapter}`);
+    g.events.push({ user_id: r.user_id, book: r.book, chapter: r.chapter, at: r.done_at });
   }
   for (const m of ms.rows) get(dayKey(m.created_at)).msgs.push([m.user_id, `${m.book}-${m.chapter}`]);
 
@@ -79,7 +81,7 @@ async function loadDays(coupleId) {
     const complete =
       ids.length > 0 &&
       (legacy ? marked.size > 0 : ids.every((id) => marked.has(id) && wrote.has(id)));
-    info[d] = { marked, wrote, complete, counts, need };
+    info[d] = { marked, wrote, complete, counts, need, events: g.events, msgs: g.msgs.length };
   }
   return { members: us.rows, info };
 }
@@ -154,7 +156,31 @@ export async function loadStreak(coupleId, meId) {
     });
   }
 
-  const history = { t: s.t, first: s.first, read: who, saved: savedBy };
+  // Detalle por día: capítulos, horas y mensajes.
+  const fmtTime = (d) =>
+    new Date(d).toLocaleTimeString("es", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "America/Bogota" });
+  const detail = {};
+  let top = null;
+  for (const [d, g] of Object.entries(info)) {
+    if (!g.events.length && !g.msgs) continue;
+    const per = {};
+    for (const e of g.events) {
+      const nm = names[e.user_id] || "Alguien";
+      per[nm] = (per[nm] || 0) + 1;
+    }
+    const unique = new Set(g.events.map((e) => `${e.book}-${e.chapter}`)).size;
+    const events = [...g.events]
+      .sort((a, b) => new Date(a.at) - new Date(b.at))
+      .map((e) => ({
+        who: names[e.user_id] || "Alguien",
+        ref: `${(getBook(e.book) || { name: e.book }).name} ${e.chapter}`,
+        time: fmtTime(e.at),
+      }));
+    detail[d] = { chapters: unique, per, events, msgs: g.msgs };
+    if (unique > 0 && (!top || unique > top.n || (unique === top.n && d > top.day))) top = { day: d, n: unique };
+  }
+
+  const history = { t: s.t, first: s.first, read: who, saved: savedBy, detail, top };
   return { count: s.count, best: s.best, todayDone: s.todayDone, rescue: s.rescue, week, savers, today, history };
 }
 

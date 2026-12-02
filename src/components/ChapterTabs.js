@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, MessageCircle } from "lucide-react";
 import Chat from "./Chat";
+import { useBackClose } from "@/lib/useBackClose";
 
 export default function ChapterTabs({ book, chapter, backHref, backLabel, eyebrow, title, initial = "read", children }) {
   const [tab, setTab] = useState(initial);
   const [vv, setVv] = useState(null);
+
+  useBackClose(tab === "chat", () => setTab("read"));
 
   useEffect(() => {
     const open = () => setTab("chat");

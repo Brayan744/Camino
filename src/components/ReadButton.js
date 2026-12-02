@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useBackClose } from "@/lib/useBackClose";
 import { useRouter } from "next/navigation";
 import { MessageCircle, AlertTriangle } from "lucide-react";
 
@@ -26,6 +27,7 @@ export default function ReadButton({ book, chapter, done, meToday, partnerToday,
   const [busy, setBusy] = useState(false);
   const [burst, setBurst] = useState(false);
   const [ask, setAsk] = useState(false);
+  useBackClose(ask, () => setAsk(false));
 
   useEffect(() => {
     if (!ask) return;

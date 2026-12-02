@@ -166,7 +166,12 @@ export default async function Libro({ params }) {
                     : undefined
                 }
               >
-                {isDone ? <Check size={16} /> : n}
+                <span className="leading-none">{n}</span>
+                {isDone && (
+                  <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-surface text-accent" style={{ boxShadow: "0 0 0 1px var(--line)" }}>
+                    <Check size={10} strokeWidth={3.5} />
+                  </span>
+                )}
                 {wait && (
                   <span
                     className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[10px] font-bold leading-none text-bg"

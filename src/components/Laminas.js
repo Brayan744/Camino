@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useBackClose } from "@/lib/useBackClose";
 import Link from "next/link";
 import { X, ChevronLeft, ChevronRight, ChevronDown, ZoomIn, ZoomOut, Image as ImageIcon } from "lucide-react";
 
@@ -19,6 +20,8 @@ export default function Laminas({ slug, data }) {
     setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight < 40);
   };
   const toText = () => textRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  useBackClose(open != null, () => setOpen(null));
 
   const go = useCallback(
     (d) => {
@@ -168,7 +171,7 @@ export default function Laminas({ slug, data }) {
                 <p className="mt-1 text-sm leading-relaxed">{it.talk}</p>
               </div>
 
-              <Link href={`/libro/${slug}/${it.chapter}`} className="btn-primary w-full" onClick={() => setOpen(null)}>
+              <Link href={`/libro/${slug}/${it.chapter}`} className="btn-primary w-full" onClick={() => { window.__skipBack = true; setOpen(null); }}>
                 Ir al capítulo {it.chapter}
               </Link>
               <p className="pb-4 text-center text-[11px] text-muted">{data.nota}</p>
