@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
-import { loadProgress, bookStates } from "@/lib/progress";
+import { loadProgress, bookStates, loadRated } from "@/lib/progress";
 import Lugares from "@/components/Lugares";
 
 export const metadata = { title: "Lugares · Camino de la Palabra" };
@@ -8,7 +8,7 @@ export const metadata = { title: "Lugares · Camino de la Palabra" };
 export default async function LugaresPage() {
   const u = await getUser();
   const rows = await loadProgress(u.couple_id);
-  const unlocked = Object.fromEntries(bookStates(rows).map((b) => [b.slug, b.unlocked]));
+  const unlocked = Object.fromEntries(bookStates(rows, await loadRated(u.id)).map((b) => [b.slug, b.unlocked]));
 
   return (
     <div className="stagger space-y-6">

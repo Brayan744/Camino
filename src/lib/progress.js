@@ -10,16 +10,29 @@ export async function loadProgress(coupleId) {
   return r.rows;
 }
 
-export function bookStates(rows) {
+// Libros que esta persona ya calificó (con estrellas).
+export async function loadRated(userId) {
+  const p = await db();
+  const r = await p.query("select book from book_notes where user_id = $1 and rating > 0", [userId]);
+  return new Set(r.rows.map((x) => x.book));
+}
+
+// rated: libros calificados por la persona. Para avanzar al siguiente libro hay que haber calificado el anterior
+// (los libros que ya tenían avance no se bloquean).
+export function bookStates(rows, rated = null) {
   const counts = {};
   for (const r of rows) counts[r.book] = (counts[r.book] || 0) + 1;
   let prevComplete = true;
+  let prevRated = true;
   return BOOKS.map((b) => {
     const done = counts[b.slug] || 0;
     const complete = done >= b.chapters;
-    const unlocked = prevComplete;
+    const unlocked = prevComplete && (rated === null || prevRated || done > 0);
+    const needsRating = prevComplete && !prevRated && done === 0 && rated !== null;
+    const isRated = rated === null ? true : rated.has(b.slug);
     prevComplete = complete;
-    return { ...b, done, complete, unlocked };
+    prevRated = isRated;
+    return { ...b, done, complete, unlocked, rated: isRated, needsRating };
   });
 }
 

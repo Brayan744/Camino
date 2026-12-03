@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight, Lightbulb } from "lucide-react";
 import { getUser } from "@/lib/auth";
 import { getBook, getChapter } from "@/lib/content";
-import { loadProgress, bookStates, chapterReaders } from "@/lib/progress";
+import { loadProgress, bookStates, chapterReaders, loadRated } from "@/lib/progress";
 import { loadStreak } from "@/lib/streak";
 import { dispensationAt, markerAt } from "@/data/dispensations";
 import ReadButton from "@/components/ReadButton";
@@ -22,7 +22,7 @@ export default async function Capitulo({ params, searchParams }) {
     loadStreak(u.couple_id, u.id),
     chapterReaders(u.couple_id, book.slug, n),
   ]);
-  const st = bookStates(rows).find((b) => b.slug === book.slug);
+  const st = bookStates(rows, await loadRated(u.id)).find((b) => b.slug === book.slug);
   if (!st.unlocked) redirect("/inicio");
 
   const doneSet = new Set(rows.filter((r) => r.book === book.slug).map((r) => r.chapter));

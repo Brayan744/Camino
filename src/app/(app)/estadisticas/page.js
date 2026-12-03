@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
 import { getBook } from "@/lib/content";
-import { loadProgress, bookStates } from "@/lib/progress";
+import { loadProgress, bookStates, loadRated } from "@/lib/progress";
 import { loadStats } from "@/lib/stats";
 import StatsView from "@/components/StatsView";
 
@@ -10,7 +10,7 @@ export const metadata = { title: "Sus datos · Camino de la Palabra" };
 export default async function Estadisticas({ searchParams }) {
   const u = await getUser();
   const rows = await loadProgress(u.couple_id);
-  const states = bookStates(rows).filter((b) => b.unlocked);
+  const states = bookStates(rows, await loadRated(u.id)).filter((b) => b.unlocked);
   const slug = typeof searchParams?.libro === "string" ? searchParams.libro : null;
   const book = slug && states.some((b) => b.slug === slug) ? getBook(slug) : null;
   const s = await loadStats(u.couple_id, book ? book.slug : null);

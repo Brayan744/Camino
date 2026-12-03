@@ -65,7 +65,7 @@ export default function BibleGroups({ states, unread, currentSlug }) {
                             <p className="text-xs text-muted">
                               {st.unlocked
                                 ? `${st.theme} · ${st.done}/${st.chapters}`
-                                : `Termina ${st.prev ? st.prev.name : "el libro anterior"} para desbloquear`}
+                                : st.prev && st.prev.complete && !st.prev.rated ? `Califica ${st.prev.name} para desbloquear` : `Termina ${st.prev ? st.prev.name : "el libro anterior"} para desbloquear`}
                             </p>
                             {st.unlocked && <div className="mt-2"><ProgressBar value={st.done} total={st.chapters} /></div>}
                           </div>

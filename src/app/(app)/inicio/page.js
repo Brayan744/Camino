@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { loadProgress, bookStates, loadUnread, loadReads } from "@/lib/progress";
+import { loadProgress, bookStates, loadUnread, loadReads, loadRated } from "@/lib/progress";
 import { loadStreak } from "@/lib/streak";
 import { dispensationAt } from "@/data/dispensations";
 import ProgressRing from "@/components/ProgressRing";
@@ -20,7 +20,7 @@ export default async function Inicio() {
     loadUnread(u.couple_id, u.id),
     loadReads(u.couple_id),
   ]);
-  const states = bookStates(rows);
+  const states = bookStates(rows, await loadRated(u.id));
   const total = states.reduce((a, b) => a + b.chapters, 0);
   const pct = total ? Math.round((rows.length / total) * 100) : 0;
 

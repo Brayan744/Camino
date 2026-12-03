@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { getBook, getChapter } from "@/lib/content";
-import { loadProgress, bookStates } from "@/lib/progress";
+import { loadProgress, bookStates, loadRated } from "@/lib/progress";
 import BookRecap from "@/components/BookRecap";
 import BookNotes from "@/components/BookNotes";
 import { notesView } from "@/lib/notes";
@@ -14,7 +14,7 @@ export default async function Repaso({ params }) {
   const book = getBook(params.slug);
   if (!book) notFound();
   const rows = await loadProgress(u.couple_id);
-  const states = bookStates(rows);
+  const states = bookStates(rows, await loadRated(u.id));
   const idx = states.findIndex((b) => b.slug === book.slug);
   if (!states[idx].complete) redirect(`/libro/${book.slug}`);
   const mine = rows.filter((r) => r.book === book.slug);

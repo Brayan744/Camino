@@ -31,7 +31,7 @@ function Stars({ value, onPick, size = 26 }) {
   );
 }
 
-export default function BookNotes({ book, bookName, mine, partner, partnerName, partnerHas }) {
+export default function BookNotes({ book, bookName, mine, partner, partnerName, partnerHas, required = false, rated = true }) {
   const router = useRouter();
   const [editing, setEditing] = useState(!mine);
   const [rating, setRating] = useState(mine?.rating || 0);
@@ -40,6 +40,10 @@ export default function BookNotes({ book, bookName, mine, partner, partnerName, 
   const [error, setError] = useState("");
 
   async function save() {
+    if (required && !rating) {
+      setError("Elige tu calificación con las estrellas para poder avanzar.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -67,6 +71,9 @@ export default function BookNotes({ book, bookName, mine, partner, partnerName, 
         <p className="mt-1 text-sm text-muted">
           Cada uno deja su nota. {partnerName ? `La de ${partnerName} se muestra cuando guardes la tuya.` : ""}
         </p>
+        {required && !rated && (
+          <p className="mt-2 rounded-lg bg-bg px-3 py-2 text-xs font-medium text-accent">⭐ La calificación es necesaria para desbloquear el siguiente libro.</p>
+        )}
       </div>
 
       {editing ? (

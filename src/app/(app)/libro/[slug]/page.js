@@ -7,7 +7,7 @@ import { notesView } from "@/lib/notes";
 import BookNotes from "@/components/BookNotes";
 import BookRecap from "@/components/BookRecap";
 import { getBook, getChapter } from "@/lib/content";
-import { loadProgress, bookStates, loadReads, loadUnread } from "@/lib/progress";
+import { loadProgress, bookStates, loadReads, loadUnread, loadRated } from "@/lib/progress";
 import { bookRanges, getDisp, DISPENSATIONS } from "@/data/dispensations";
 import ProgressBar from "@/components/ProgressBar";
 import UnreadBadge from "@/components/UnreadBadge";
@@ -23,7 +23,7 @@ export default async function Libro({ params }) {
     loadReads(u.couple_id),
     loadUnread(u.couple_id, u.id),
   ]);
-  const states = bookStates(rows);
+  const states = bookStates(rows, await loadRated(u.id));
   const idx = states.findIndex((b) => b.slug === book.slug);
   const st = states[idx];
   if (!st.unlocked) redirect("/inicio");
@@ -213,13 +213,19 @@ export default async function Libro({ params }) {
           />
           <Trophy className="mx-auto" size={30} />
           <h3 className="heading mt-2 text-2xl font-semibold !text-white">¡Terminaron {book.name}!</h3>
-          <p className="mt-1 text-sm opacity-90">Vean su celebración, lo que aprendieron y dejen su nota del libro.</p>
+          <p className="mt-1 text-sm opacity-90">Vean su celebración, lo que aprendieron y dejen su nota del libro.{nextBook && !nextBook.unlocked ? " Tu calificación desbloquea el siguiente libro." : ""}</p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Link href={`/libro/${book.slug}/fin`} className="btn bg-white !text-[#2d3a6b]">🎉 Ver la celebración</Link>
             <Link href={`/repaso/${book.slug}`} className="btn border border-white/50 text-white">Ver repaso</Link>
-            {nextBook && <Link href={`/libro/${nextBook.slug}`} className="btn border border-white/50 text-white">Seguir con {nextBook.name}</Link>}
+            {nextBook && nextBook.unlocked && <Link href={`/libro/${nextBook.slug}`} className="btn border border-white/50 text-white">Seguir con {nextBook.name}</Link>}
           </div>
         </div>
+      )}
+
+      {finishedMine && !st.complete && (
+        <Link href={`/libro/${book.slug}/fin`} className="card block p-4 text-center text-sm font-semibold text-accent">
+          🎉 ¡Ya terminaste {book.name}! Ver tu celebración y dejar tu calificación
+        </Link>
       )}
 
       {notes && !st.complete && (
@@ -230,6 +236,8 @@ export default async function Libro({ params }) {
           partner={notes.partner}
           partnerName={notes.partnerName}
           partnerHas={notes.partnerHas}
+          required={!!nextBook}
+          rated={st.rated}
         />
       )}
     </div>

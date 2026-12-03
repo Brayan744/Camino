@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getBook, getChapter } from "@/lib/content";
-import { loadProgress, bookStates } from "@/lib/progress";
+import { loadProgress, bookStates, loadRated } from "@/lib/progress";
 import { notesView } from "@/lib/notes";
 import { bookRanges, getDisp } from "@/data/dispensations";
 import BookRecap from "@/components/BookRecap";
@@ -23,14 +23,23 @@ export default async function Fin({ params }) {
   if (!book) notFound();
 
   const rows = await loadProgress(u.couple_id);
-  const states = bookStates(rows);
+  const states = bookStates(rows, await loadRated(u.id));
   const idx = states.findIndex((b) => b.slug === book.slug);
-  if (!states[idx].unlocked || !states[idx].complete) redirect(`/libro/${book.slug}`);
+  const p0 = await db();
+  const myReads = (
+    await p0.query("select count(*)::int as n from reads where user_id=$1 and book=$2", [u.id, book.slug])
+  ).rows[0].n;
+  // Se puede ver apenas TÚ terminas el libro, aunque tu pareja aún no.
+  if (!states[idx].unlocked || myReads < book.chapters) redirect(`/libro/${book.slug}`);
+  const both = states[idx].complete;
   const nextBook = states[idx + 1];
+  const partnerRow = (
+    await p0.query("select name from users where couple_id=$1 and id<>$2 order by id limit 1", [u.couple_id, u.id])
+  ).rows[0];
 
   const mine = rows.filter((r) => r.book === book.slug);
-  const first = mine[0]?.done_at;
-  const last = mine[mine.length - 1]?.done_at;
+  const first = mine[0]?.done_at || new Date();
+  const last = mine[mine.length - 1]?.done_at || new Date();
   const readDays = new Set(mine.map((r) => dayKey(r.done_at))).size;
   const span = first && last ? Math.max(1, Math.round((new Date(dayKey(last)) - new Date(dayKey(first))) / 864e5) + 1) : 1;
 
@@ -78,9 +87,11 @@ export default async function Fin({ params }) {
           {book.emoji}
         </div>
         <p className="mt-4 text-xs font-medium uppercase tracking-[0.25em] opacity-80">Libro completado</p>
-        <h1 className="heading mt-1 text-4xl font-semibold !text-white">¡Terminaron {book.name}!</h1>
+        <h1 className="heading mt-1 text-4xl font-semibold !text-white">{both ? `¡Terminaron ${book.name}!` : `¡Terminaste ${book.name}!`}</h1>
         <p className="mt-2 text-sm opacity-90">
-          Del {fmt(first)} al {fmt(last)}. Lo leyeron juntos, capítulo a capítulo. 🕊️
+          {both
+            ? `Del ${fmt(first)} al ${fmt(last)}. Lo leyeron juntos, capítulo a capítulo. 🕊️`
+            : `${partnerRow ? partnerRow.name + " aún está terminando. " : ""}Tú ya llegaste al final, ¡qué bueno! 🕊️`}
         </p>
       </div>
 
@@ -175,19 +186,38 @@ export default async function Fin({ params }) {
         partner={notes.partner}
         partnerName={notes.partnerName}
         partnerHas={notes.partnerHas}
+        required={!!nextBook}
+        rated={states[idx].rated}
       />
 
       <div className="card p-6 text-center">
         {nextBook ? (
-          <>
-            <p className="text-3xl">{nextBook.emoji}</p>
-            <h2 className="heading mt-2 text-xl font-semibold">Se desbloqueó {nextBook.name}</h2>
-            <p className="mt-1 text-sm text-muted">{nextBook.theme}</p>
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
-              <Link href={`/libro/${nextBook.slug}`} className="btn-primary">Seguir con {nextBook.name}</Link>
-              <Link href={`/repaso/${book.slug}`} className="btn-ghost">Ver el repaso capítulo a capítulo</Link>
-            </div>
-          </>
+          nextBook.unlocked ? (
+            <>
+              <p className="text-3xl">{nextBook.emoji}</p>
+              <h2 className="heading mt-2 text-xl font-semibold">Se desbloqueó {nextBook.name}</h2>
+              <p className="mt-1 text-sm text-muted">{nextBook.theme}</p>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
+                <Link href={`/libro/${nextBook.slug}`} className="btn-primary">Seguir con {nextBook.name}</Link>
+                <Link href={`/repaso/${book.slug}`} className="btn-ghost">Ver el repaso capítulo a capítulo</Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-3xl">🔒</p>
+              <h2 className="heading mt-2 text-xl font-semibold">{nextBook.name} te espera</h2>
+              <p className="mt-1 text-sm text-muted">
+                {!states[idx].rated
+                  ? `Para avanzar, primero deja tu calificación de ${book.name} con las estrellas.`
+                  : !both
+                  ? `${partnerRow ? partnerRow.name : "Tu pareja"} aún debe terminar ${book.name}. Cuando lo hagan los dos, se desbloquea.`
+                  : "Ya casi."}
+              </p>
+              <div className="mt-4">
+                <Link href={`/repaso/${book.slug}`} className="btn-ghost">Ver el repaso capítulo a capítulo</Link>
+              </div>
+            </>
+          )
         ) : (
           <>
             <h2 className="heading text-xl font-semibold">Terminaron todo lo disponible</h2>

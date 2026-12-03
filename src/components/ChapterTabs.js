@@ -1,15 +1,25 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BookOpen, MessageCircle } from "lucide-react";
 import Chat from "./Chat";
 import { useBackClose } from "@/lib/useBackClose";
 
 export default function ChapterTabs({ book, chapter, backHref, backLabel, eyebrow, title, initial = "read", children }) {
+  const router = useRouter();
   const [tab, setTab] = useState(initial);
   const [vv, setVv] = useState(null);
 
-  useBackClose(tab === "chat", () => setTab("read"));
+  // Al salir del chat: si con esto terminaste el libro, ve directo a la celebración y la calificación.
+  function leaveChat() {
+    setTab("read");
+    fetch(`/api/book-finish?book=${encodeURIComponent(book)}&chapter=${chapter}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => d.go && router.push(d.href))
+      .catch(() => {});
+  }
+  useBackClose(tab === "chat", leaveChat);
 
   useEffect(() => {
     const open = () => setTab("chat");
@@ -45,7 +55,7 @@ export default function ChapterTabs({ book, chapter, backHref, backLabel, eyebro
         className="fixed inset-x-0 z-40 bg-bg"
         style={{ top: vv ? vv.top : 0, height: vv ? vv.h : "100dvh" }}
       >
-        <Chat book={book} chapter={chapter} heading={backLabel} title={title} onBack={() => setTab("read")} />
+        <Chat book={book} chapter={chapter} heading={backLabel} title={title} onBack={leaveChat} />
       </div>
     );
   }

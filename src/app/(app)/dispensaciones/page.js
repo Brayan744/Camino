@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { getUser } from "@/lib/auth";
-import { loadProgress, bookStates } from "@/lib/progress";
+import { loadProgress, bookStates, loadRated } from "@/lib/progress";
 import { BOOKS } from "@/data/books";
 import { DISPENSATIONS, dispensationAt, dispIndex, allRanges } from "@/data/dispensations";
 import DispStepper from "@/components/DispStepper";
@@ -18,7 +18,7 @@ const ROWS = [
 export default async function Dispensaciones() {
   const u = await getUser();
   const rows = await loadProgress(u.couple_id);
-  const states = bookStates(rows);
+  const states = bookStates(rows, await loadRated(u.id));
   const current = states.find((b) => b.unlocked && !b.complete) || states[states.length - 1];
   const doneSet = new Set(rows.filter((r) => r.book === current.slug).map((r) => r.chapter));
   let next = 1;

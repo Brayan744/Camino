@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { getBook } from "@/lib/content";
-import { loadProgress, bookStates } from "@/lib/progress";
+import { loadProgress, bookStates, loadRated } from "@/lib/progress";
 import { maybeLightStreak } from "@/lib/streak";
 import { pushToPartners } from "@/lib/push";
 
@@ -19,7 +19,7 @@ export async function POST(req) {
 
   const p = await db();
   const rows = await loadProgress(u.couple_id);
-  const st = bookStates(rows).find((s) => s.slug === book);
+  const st = bookStates(rows, await loadRated(u.id)).find((s) => s.slug === book);
   if (!st.unlocked) return bad("Este libro aún está bloqueado.", 403);
 
   const members = (await p.query("select count(*)::int as n from users where couple_id = $1", [u.couple_id])).rows[0].n;
